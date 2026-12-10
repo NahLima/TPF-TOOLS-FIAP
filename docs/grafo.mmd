@@ -1,0 +1,41 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	classify(classify)
+	call_order_api(call_order_api)
+	call_shipment_api(call_shipment_api)
+	call_refund_api(call_refund_api)
+	check_return(check_return)
+	retrieve_policy(retrieve_policy)
+	plan_action(plan_action)
+	approval(approval)
+	execute_tool(execute_tool)
+	respond(respond)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> classify;
+	approval -. &nbsp;execute&nbsp; .-> execute_tool;
+	approval -. &nbsp;reject&nbsp; .-> respond;
+	call_order_api -. &nbsp;check&nbsp; .-> check_return;
+	call_order_api -. &nbsp;context&nbsp; .-> retrieve_policy;
+	call_refund_api --> retrieve_policy;
+	call_shipment_api --> retrieve_policy;
+	check_return --> retrieve_policy;
+	classify -. &nbsp;order&nbsp; .-> call_order_api;
+	classify -. &nbsp;refund_status&nbsp; .-> call_refund_api;
+	classify -. &nbsp;shipment&nbsp; .-> call_shipment_api;
+	classify -. &nbsp;ask&nbsp; .-> respond;
+	classify -. &nbsp;policy&nbsp; .-> retrieve_policy;
+	execute_tool --> respond;
+	plan_action -. &nbsp;high&nbsp; .-> approval;
+	plan_action -. &nbsp;low&nbsp; .-> execute_tool;
+	retrieve_policy -. &nbsp;action&nbsp; .-> plan_action;
+	retrieve_policy -. &nbsp;answer&nbsp; .-> respond;
+	respond --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+

@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Estado local do agente (conversas de clientes e índice gerado): nunca versionar
+.checkpoints.sqlite
+.checkpoints.sqlite-*
+.chroma/
+.DS_Store
