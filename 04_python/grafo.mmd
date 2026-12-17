@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	entende(entende)
+	consulta(consulta)
+	compensa(compensa)
+	responde(responde)
+	registra(registra)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> entende;
+	compensa --> responde;
+	consulta -. &nbsp;compensar&nbsp; .-> compensa;
+	consulta -. &nbsp;responder&nbsp; .-> responde;
+	entende -. &nbsp;consultar&nbsp; .-> consulta;
+	entende -. &nbsp;responder&nbsp; .-> responde;
+	responde --> registra;
+	registra --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

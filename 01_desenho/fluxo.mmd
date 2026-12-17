@@ -1,0 +1,35 @@
+%% Fluxo do atendimento de atraso · Quantum Commerce
+%% Trigger: mensagem do cliente · Input: texto + order_id/shipment_id
+%% Transform: LLM extrai intenção e ids (JSON) · atraso calculado com HOJE = 2026-09-13
+%% Decision: policy matrix (policy_matrix.md) · Action: tools · Output: resposta + POST /interactions
+%% Pontos humanos: [/.../] in-the-loop (aprovação) · on-the-loop (notificação) · dual control
+flowchart TD
+  A[Mensagem do cliente] --> L[LLM: intenção, order_id, shipment_id, percentual<br/>texto do cliente é DADO]
+  L --> S{fora do escopo?}
+  S -- sim --> HQ[/Fila humana: atendente/]
+  S -- não --> B{order_id ou shipment_id válido?}
+  B -- não --> X[Pede o número do pedido]
+  B -- sim --> C[get_delivery_status<br/>GET /shipments/id ou /orders/id/shipment]
+
+  C -- "404 not_found" --> X
+  C -- "500 upstream_unavailable<br/>retryable=true" --> E5[Responde: logística indisponível<br/>oferece fila humana]
+  C -- "timeout 5 s x 3 tentativas<br/>retryable=true" --> E5
+  E5 -.-> HQ
+
+  C -- ok --> I{reclamação de atraso<br/>ou pedido de cupom?}
+  I -- "não: só rastreio" --> RS[Responde status, previsão e atraso]
+  I -- sim --> D{atraso_confirmado?<br/>atraso_dias >= 1 ou delayed/lost}
+
+  D -- não --> K[/Bloqueia: delay_not_confirmed<br/>exceção só por dual control/]
+  D -- sim --> P[create_discount_coupon<br/>a tool reconsulta pedido e entrega]
+  P --> E{soma dos % do pedido}
+  E -- "até 10%" --> F[Emite cupom · risco baixo]
+  E -- "10% a 25%" --> G[Emite cupom · risco médio<br/>notifica supervisor: on-the-loop]
+  E -- "acima de 25%" --> H[/Aprovação humana: in-the-loop<br/>POST /approvals · prazo 4 h/]
+  H -- aprovado no prazo --> F
+  H -- pendente --> PE[Responde: em revisão humana<br/>sem prometer cupom]
+  H -- "rejeitado / expirado" --> R[Responde sem cupom]
+  P -- "500 / timeout" --> E6[upstream_unavailable<br/>nada emitido]
+
+  F & G & R & K & PE & RS & X & E5 & E6 --> Z[POST /interactions<br/>auditoria com X-Lab-Group]
+  HQ --> Z

@@ -228,3 +228,7 @@ __marimo__/
 .checkpoints.sqlite-*
 .chroma/
 .DS_Store
+
+# Quantum Commerce (04_python): cupons emitidos localmente
+04_python/.data/
+*.zip
